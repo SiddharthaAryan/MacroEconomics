@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>War, Depression & Modern Macroeconomy — Interactive Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-card: #111827;
+      --bg-soft: #020617;
+      --accent: #f97316;
+      --accent-soft: rgba(249,115,22,0.2);
+      --accent-strong: #f97316;
+      --accent-secondary: #22c55e;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border-soft: #1f2937;
+      --danger: #ef4444;
+      --warn: #eab308;
+      --good: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #111827 0%, #020617 55%, #020617 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: linear-gradient(to bottom, rgba(15,23,42,0.96), rgba(15,23,42,0.80), transparent);
+      padding: 12px 10px 16px;
+      margin: -16px -16px 16px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .title-group h1 {
+      font-size: 1.1rem;
+      letter-spacing: 0.02em;
+      margin: 0;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-war {
+      font-size: 0.65rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-soft);
+      background: radial-gradient(circle at top left, rgba(248,113,113,0.2), transparent),
+                  radial-gradient(circle at bottom right, rgba(56,189,248,0.15), transparent);
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .title-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: radial-gradient(circle at top left, rgba(148,163,184,0.15), transparent);
+      padding: 6px 10px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn span {
+      font-size: 0.75rem;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+      transform: translateY(-1px);
+      box-shadow: 0 0 0 1px rgba(249,115,22,0.25);
+    }
+
+    section {
+      margin-bottom: 22px;
+    }
+
+    .panel {
+      border-radius: 18px;
+      border: 1px solid var(--border-soft);
+      background: radial-gradient(circle at top left, rgba(148,163,184,0.12), transparent),
+                  radial-gradient(circle at bottom right, rgba(15,118,110,0.14), transparent),
+                  linear-gradient(to bottom right, rgba(15,23,42,0.98), rgba(15,23,42,0.98));
+      padding: 16px 14px;
+      box-shadow: 0 18px 40px rgba(15,23,42,0.85);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(249,115,22,0.08), transparent 55%);
+      opacity: 1;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .panel-kicker {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      max-width: 50%;
+    }
+
+    .chip {
+      font-size: 0.65rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.5);
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .panel-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .panel-body {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .panel-kicker {
+        max-width: 100%;
+      }
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 14px;
+      background: rgba(15,23,42,0.85);
+      border: 1px solid rgba(55,65,81,0.9);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      gap: 6px;
+    }
+
+    .control-label-row strong {
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0 0;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      gap: 6px;
+    }
+
+    .toggle {
+      position: relative;
+      width: 36px;
+      height: 18px;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #374151;
+      transition: .2s;
+      border-radius: 999px;
+    }
+
+    .toggle-slider::before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 2px;
+      background-color: #020617;
+      transition: .2s;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px rgba(148,163,184,0.8);
+    }
+
+    .toggle input:checked + .toggle-slider {
+      background-color: var(--accent);
+    }
+
+    .toggle input:checked + .toggle-slider::before {
+      transform: translateX(15px);
+      box-shadow: 0 0 0 1px rgba(248,250,252,0.9);
+    }
+
+    .outputs {
+      border-radius: 14px;
+      background: radial-gradient(circle at top left, rgba(148,163,184,0.18), transparent),
+                  linear-gradient(to bottom right, #020617, #020617);
+      border: 1px solid rgba(55,65,81,0.96);
+      padding: 10px;
+      display: grid;
+      grid-template-rows: auto auto;
+      gap: 8px;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .metrics-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .metric-card {
+      border-radius: 12px;
+      padding: 8px;
+      background: radial-gradient(circle at top left, rgba(15,118,110,0.16), transparent),
+                  rgba(15,23,42,0.95);
+      border: 1px solid rgba(55,65,81,0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .metric-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .metric-pill {
+      font-size: 0.65rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.75);
+    }
+
+    .metric-pill.good { color: var(--good); border-color: rgba(34,197,94,0.6); }
+    .metric-pill.warn { color: var(--warn); border-color: rgba(234,179,8,0.6); }
+    .metric-pill.bad  { color: var(--danger); border-color: rgba(239,68,68,0.6); }
+
+    .mini-chart-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .mini-chart {
+      border-radius: 10px;
+      padding: 6px;
+      background: radial-gradient(circle at top, rgba(15,23,42,0.95), rgba(15,23,42,0.9));
+      border: 1px solid rgba(55,65,81,0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mini-chart-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mini-chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 72px;
+    }
+
+    .bar {
+      flex: 1;
+      border-radius: 3px 3px 0 0;
+      background: linear-gradient(to top, var(--accent), #fed7aa);
+      transition: height 0.25s ease, background 0.25s ease;
+      min-width: 4px;
+    }
+
+    .bar.secondary {
+      background: linear-gradient(to top, #22c55e, #bbf7d0);
+    }
+
+    .bar.danger {
+      background: linear-gradient(to top, #ef4444, #fecaca);
+    }
+
+    .chart-legend {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+
+    .legend-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-right: 4px;
+    }
+
+    .legend-dot.base { background: #4b5563; }
+    .legend-dot.current { background: var(--accent); }
+    .legend-dot.risk { background: var(--danger); }
+
+    .state-card {
+      margin-top: 4px;
+      border-radius: 12px;
+      padding: 7px 8px;
+      font-size: 0.72rem;
+      background: radial-gradient(circle at left, rgba(249,115,22,0.18), transparent),
+                  rgba(15,23,42,0.96);
+      border: 1px solid rgba(148,163,184,0.7);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .state-tag {
+      font-size: 0.65rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border: 1px solid rgba(248,250,252,0.8);
+      background: rgba(15,23,42,0.9);
+    }
+
+    .state-tag.bad {
+      border-color: rgba(239,68,68,0.9);
+      color: var(--danger);
+    }
+
+    .state-tag.good {
+      border-color: rgba(34,197,94,0.9);
+      color: var(--good);
+    }
+
+    .state-tag.warn {
+      border-color: rgba(234,179,8,0.9);
+      color: var(--warn);
+    }
+
+    .panel-caption {
+      margin-top: 5px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .stacked-bar {
+      width: 100%;
+      height: 20px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid rgba(55,65,81,0.9);
+      background: #020617;
+    }
+
+    .stack-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .stack-def { background: linear-gradient(to right, #7c2d12, #f97316); }
+    .stack-agri { background: linear-gradient(to right, #166534, #22c55e); }
+    .stack-cons { background: linear-gradient(to right, #1d4ed8, #38bdf8); }
+
+    .badge-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 3px;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+
+    .story-btn {
+      margin-top: 10px;
+      font-size: 0.72rem;
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 1px solid rgba(148,163,184,0.7);
+      background: radial-gradient(circle at top left, rgba(34,197,94,0.2), transparent),
+                  rgba(15,23,42,0.98);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .story-btn:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(249,115,22,0.4);
+      transform: translateY(-1px);
+    }
+
+    footer {
+      margin-top: 28px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-align: center;
+      opacity: 0.8;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="title-group">
+        <h1>
+          War, Depression & the Modern Economy
+          <span class="badge-war">WWII · Keynes · India · Bretton Woods</span>
+        </h1>
+        <div class="title-sub">
+          Interactive macro lab for your project presentation — tweak levers, watch history & theory respond in real time.
+        </div>
+      </div>
+      <nav>
+        <button class="nav-btn" data-target="panel1"><span>1</span> Depression → War Boom</button>
+        <button class="nav-btn" data-target="panel2"><span>2</span> India’s Wartime Macro</button>
+        <button class="nav-btn" data-target="panel3"><span>3</span> Guns vs Butter</button>
+        <button class="nav-btn" data-target="panel4"><span>4</span> Institutions & Bretton Woods</button>
+        <button class="nav-btn" data-target="panel5"><span>5</span> Viksit Bharat 2047</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page">
+
+    <!-- PANEL 1 -->
+    <section id="panel1">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            1. From Depression Doom Loop to War Boom
+            <span class="chip">Keynesian demand · Liquidity trap · Inflation</span>
+          </div>
+          <div class="panel-kicker">
+            Move government spending, money growth and war demand to see how an economy can jump from deflation + mass unemployment
+            into full-employment inflation.
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="controls">
+            <div class="control-group">
+              <div class="control-label-row">
+                <strong>Government Spending</strong>
+                <span><span id="p1-g-label">10</span>% of GDP</span>
+              </div>
+              <input id="p1-g" type="range" min="0" max="30" value="10">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <strong>Money Supply Growth</strong>
+                <span><span id="p1-m-label">0</span>% per year</span>
+              </div>
+              <input id="p1-m" type="range" min="-5" max="30" value="0">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <strong>War Demand Shock</strong>
+                <span><span id="p1-w-label">0.0</span> (0 = peace, 1 = full war)</span>
+              </div>
+              <input id="p1-w" type="range" min="0" max="100" value="0">
+            </div>
+            <div class="toggle-row">
+              <span><strong>Fiscal Stance</strong><br>Austerity vs Deficit Financing</span>
+              <label class="toggle">
+                <input id="p1-fiscal" type="checkbox">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+          <div class="outputs">
+            <div class="metrics-row">
+              <div class="metric-card">
+                <div class="metric-label">
+                  <span>GDP Growth</span>
+                  <span class="metric-pill" id="p1-growth-pill">Slump</span>
+                </div>
+                <div class="metric-value" id="p1-growth-val">-5.0%</div>
+                <div class="panel-caption">
+                  Negative in the doom loop; turns positive as war + deficits kick in.
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">
+                  <span>Unemployment</span>
+                  <span class="metric-pill warn" id="p1-u-pill">Mass joblessness</span>
+                </div>
+                <div class="metric-value" id="p1-u-val">20.0%</div>
+                <div class="panel-caption">
+                  Falls when demand surges. War can deliver full employment, but at a cost.
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">
+                  <span>Price Level (WPI-style)</span>
+                  <span class="metric-pill" id="p1-p-pill">Deflation</span>
+                </div>
+                <div class="metric-value" id="p1-p-val">80</div>
+                <div class="panel-caption">
+                  Starts below 100 in depression; war + money printing can push it above 240, like 1939–45 India.
+                </div>
+              </div>
+            </div>
+            <div class="mini-chart-row">
+              <div class="mini-chart">
+                <div class="mini-chart-label">
+                  <span>Depression vs War Scenario</span>
+                  <span>Base → Current</span>
+                </div>
+                <div class="mini-chart-bars" id="p1-bars">
+                  <div class="bar" style="height:50%"></div>
+                  <div class="bar secondary" style="height:60%"></div>
+                  <div class="bar danger" style="height:40%"></div>
+                </div>
+                <div class="chart-legend">
+                  <span><span class="legend-dot base"></span>Base (Depression)</span>
+                  <span><span class="legend-dot current"></span>Current mix</span>
+                </div>
+              </div>
+              <div class="state-card" id="p1-state-card">
+                <div>
+                  <div style="font-size:0.73rem; margin-bottom:2px;">Macro Regime</div>
+                  <div style="font-size:0.78rem;" id="p1-state-text">
+                    Economy is trapped in deflation: low prices, low spending, high unemployment.
+                  </div>
+                </div>
+                <div class="state-tag bad" id="p1-state-tag">
+                  DOOM LOOP
+                </div>
+              </div>
+            </div>
+            <div class="panel-caption">
+              <strong>How to use in class:</strong> start with zero war shock and austerity ON to show the Great Depression.
+              Then switch to deficit financing and raise war demand to dramatise the Keynesian jump to full-employment inflation.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2 -->
+    <section id="panel2">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            2. India’s Wartime Macro Dashboard (1939–45)
+            <span class="chip">Defense ×9 · Money ×6 · Prices ×2.4</span>
+          </div>
+          <div class="panel-kicker">
+            A stylised view of how Indian defense spending, money supply and wholesale prices exploded during WWII —
+            adjust war intensity and monetisation to see the inflation tsunami.
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="controls">
+            <div class="control-group">
+              <div class="control-label-row">
+                <strong>War Intensity</strong>
+                <span><span id="p2-war-label">1.0</span>× baseline 1939–45</span>
+              </div>
+              <input id="p2-war" type="range" min="50" max="150" value="100">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <strong>Monetisation of Deficit</strong>
+                <span><span id="p2-mono-label">0.6</span> (0 = taxes/loans, 1 = print money)</span>
+              </div>
+              <input id="p2-mono" type="range" min="0" max="100" value="60">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <strong>Import Blockade & Supply Bottlenecks</strong>
+                <span><span id="p2-block-label">0.5</span> (0 = normal trade, 1 = severe)</span>
+              </div>
+              <input id="p2-block" type="range" min="0" max="100" value="50">
+            </div>
+            <div class="panel-caption">
+              Historically, Indian defense outlays rose from ~₹50 crore to ~₹458 crore, note circulation from ~₹193 crore
+              to ~₹1152 crore, and the WPI more than doubled between 1939–45.
+            </div>
+          </div>
+          <div class="outputs">
+            <div class="metrics-row">
+              <div class="metric-card">
+                <div class="metric-label">
+                  <span>Defense Expenditure (Index)</span>
+                  <span class="metric-pill" id="p2-def-pill">9× jump</span>
+                </div>
+                <div class="metric-value" id="p2-def-val">900</div>
+                <div class="panel-caption">
+                  Anchored to 1939 = 100, scaling towards the historically observed ~9× increase.
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">
+                  <span>Money Supply / Notes (Index)</span>
+                  <span class="metric-pill" id="p2-ms-pill">6× jump</span>
+                </div>
+                <div class="metric-value" id="p2-ms-val">600</div>
+                <div class="panel-caption">
+                  A heavily monetised deficit multiplies liquidity and fuels price pressures.
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">
+                  <span>Wholesale Price Index (WPI)</span>
+                  <span class="metric-pill warn" id="p2-wpi-pill">Inflation spike</span>
+                </div>
+                <div class="metric-value" id="p2-wpi-val">244</div>
+                <div class="panel-caption">
+                  Think of this as India’s price level — a mix of demand, money and supply bottlenecks.
+                </div>
+              </div>
+            </div>
+            <div class="mini-chart-row">
+              <div class="mini-chart">
+                <div class="mini-chart-label">
+                  <span>1939 → 1945 Trajectories</span>
+                  <span>Index, 1939 = 100</span>
+                </div>
+                <div class="mini-chart-bars" id="p2-def-bars"></div>
+                <div class="chart-legend">
+                  <span><span class="legend-dot current"></span>Defense</span>
+                  <span>War procurement & mobilisation</span>
+                </div>
+              </div>
+              <div class="mini-chart">
+                <div class="mini-chart-label">
+                  <span>Money Supply</span>
+                  <span>Notes in circulation</span>
+                </div>
+                <div class="mini-chart-bars" id="p2-ms-bars"></div>
+                <div class="chart-legend">
+                  <span><span class="legend-dot current"></span>Monetised deficit</span>
+                  <span>Higher = more inflation risk</span>
+                </div>
+              </div>
+              <div class="mini-chart">
+                <div class="mini-chart-label">
+                  <span>Price Level (WPI)</span>
+                  <span>War-time inflation</span>
+                </div>
+                <div class="mini-chart-bars" id="p2-wpi-bars"></div>
+                <div class="chart-legend">
+                  <span><span class="legend-dot current"></span>WPI path</span>
+                  <span>Historically >240 by 1945</span>
+                </div>
+              </div>
+            </div>
+            <div class="state-card" id="p2-state-card">
+              <div>
+                <div style="font-size:0.73rem; margin-bottom:2px;">Narrative</div>
+                <div style="font-size:0.78rem;" id="p2-state-text">
+                  Wartime India experiences an enormous demand shock: defense spending & money supply surge, pushing the WPI far above its pre-war base.
+                </div>
+              </div>
+              <div class="state-tag warn" id="p2-state-tag">
+                INFLATIONARY BOOM
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3 -->
+    <section id="panel3">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            3. Guns vs Butter: Bengal Famine Trade-Offs
+            <span class="chip">Growth ≠ welfare · Allocation matters</span>
+          </div>
+          <div class="panel-kicker">
+            Even with high growth, shifting resources away from food and real wages can create famine —
+            explore the allocation that leads towards a “Bengal 1943” zone.
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="controls">
+            <div class="control-group">
+              <div class="control-label-row">
+                <strong>Defense & Heavy Industry Share</strong>
+                <span><span id="p3-def-label">25</span>% of output</span>
+              </div>
+              <input id="p3-def" type="range" min="0" max="60" value="25">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <strong>Agriculture & Food Share</strong>
+                <span><span id="p3-agri-label">30</span>% of output</span>
+              </div>
+              <input id="p3-agri" type="range" min="10" max="70" value="30">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <strong>Rationing & Distribution Strength</strong>
+                <span><span id="p3-ration-label">0.4</span> (0 = chaotic, 1 = effective)</span>
+              </div>
+              <input id="p3-ration" type="range" min="0" max="100" value="40">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <strong>Real Wage Protection</strong>
+                <span><span id="p3-wage-label">0.3</span> (0 = wages lag, 1 = fully indexed)</span>
+              </div>
+              <input id="p3-wage" type="range" min="0" max="100" value="30">
+            </div>
+            <div class="panel-caption">
+              As defense share rises and agriculture / real wages weaken — especially under poor rationing —
+              food availability per head collapses and famine risk rises.
+            </div>
+          </div>
+          <div class="outputs">
+            <div class="metrics-row">
+              <div class="metric-card">
+                <div class="metric-label">
+                  <span>Allocation Snapshot</span>
+                  <span class="metric-pill">Guns vs butter</span>
+                </div>
+                <div class="stacked-bar">
+                  <div class="stack-seg stack-def" id="p3-def-seg" style="width:25%"></div>
+                  <div class="stack-seg stack-agri" id="p3-agri-seg" style="width:30%"></div>
+                  <div class="stack-seg stack-cons" id="p3-cons-seg" style="width:45%"></div>
+                </div>
+                <div class="badge-strip">
+                  <span>Defense: <span id="p3-def-val">25</span>%</span>
+                  <span>Food: <span id="p3-agri-val">30</span>%</span>
+                  <span>Consumer Goods: <span id="p3-cons-val">45</span>%</span>
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">
+                  <span>Food Availability Index</span>
+                  <span class="metric-pill" id="p3-food-pill">Adequate</span>
+                </div>
+                <div class="metric-value" id="p3-food-val">72</div>
+                <div class="panel-caption">
+                  Higher when agriculture share and distribution are strong;
+                  collapses if food is squeezed for war plus poor logistics.
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">
+                  <span>Famine Risk Score</span>
+                  <span class="metric-pill bad" id="p3-famine-pill">Safe</span>
+                </div>
+                <div class="metric-value" id="p3-famine-val">18</div>
+                <div class="panel-caption">
+                  A synthetic indicator driven by low food, weak wages and wartime pressure.
+                  Higher scores approach a “Bengal 1943” type configuration.
+                </div>
+              </div>
+            </div>
+            <div class="state-card" id="p3-state-card">
+              <div>
+                <div style="font-size:0.73rem; margin-bottom:2px;">Interpretation</div>
+                <div style="font-size:0.78rem;" id="p3-state-text">
+                  With a balanced allocation and some rationing, the economy sustains war production without pushing civilians into famine.
+                </div>
+              </div>
+              <div class="state-tag good" id="p3-state-tag">
+                MANAGED TRADE-OFF
+              </div>
+            </div>
+            <div class="panel-caption">
+              <strong>Class hook:</strong> crank defense up, squeeze food and wages, keep rationing weak — watch the famine risk spike.
+              This is how you visually argue that WWII growth and Bengal famine could co-exist.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 4 -->
+    <section id="panel4">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            4. Institutions & Bretton Woods: Growth vs Stability
+            <span class="chip">IMF · World Bank · Crisis control</span>
+          </div>
+          <div class="panel-kicker">
+            Bretton Woods tried to encode the hard lesson of the 1930s–40s: you need institutions that allow mobilisation
+            without chaos — see how policy design shapes volatility and crises.
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="controls">
+            <div class="control-group">
+              <div class="control-label-row">
+                <strong>Capital Controls & FX Management</strong>
+                <span><span id="p4-cap-label">0.7</span> (0 = free-for-all, 1 = strict)</span>
+              </div>
+              <input id="p4-cap" type="range" min="0" max="100" value="70">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <strong>Global Financial Openness</strong>
+                <span><span id="p4-open-label">0.5</span> (0 = autarky, 1 = hyper-global)</span>
+              </div>
+              <input id="p4-open" type="range" min="0" max="100" value="50">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <strong>Counter-cyclical Fiscal Strength</strong>
+                <span><span id="p4-fiscal-label">0.6</span> (0 = pro-cyclical, 1 = strong stabiliser)</span>
+              </div>
+              <input id="p4-fiscal" type="range" min="0" max="100" value="60">
+            </div>
+            <div class="panel-caption">
+              Higher institutional strength (smart capital controls + stabilising fiscal rules)
+              tends to lower volatility and crisis frequency, even if average growth is similar.
+            </div>
+          </div>
+          <div class="outputs">
+            <div class="metrics-row">
+              <div class="metric-card">
+                <div class="metric-label">
+                  <span>Growth Volatility</span>
+                  <span class="metric-pill" id="p4-vol-pill">High</span>
+                </div>
+                <div class="metric-value" id="p4-vol-val">4.2%</div>
+                <div class="panel-caption">
+                  Approximate standard deviation of GDP growth — lower when policy leans against booms and busts.
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">
+                  <span>Currency/Balance-of-Payments Crises</span>
+                  <span class="metric-pill warn" id="p4-crisis-pill">Frequent</span>
+                </div>
+                <div class="metric-value" id="p4-crisis-val">3 / 30yrs</div>
+                <div class="panel-caption">
+                  Stylised crisis frequency over a 30-year window, driven by openness without safeguards.
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">
+                  <span>Macro “Comfort Zone” Score</span>
+                  <span class="metric-pill good" id="p4-comfort-pill">Fragile</span>
+                </div>
+                <div class="metric-value" id="p4-comfort-val">42</div>
+                <div class="panel-caption">
+                  A synthetic indicator: higher means a Bretton Woods style blend of growth and stability.
+                </div>
+              </div>
+            </div>
+            <div class="state-card" id="p4-state-card">
+              <div>
+                <div style="font-size:0.73rem; margin-bottom:2px;">Regime Summary</div>
+                <div style="font-size:0.78rem;" id="p4-state-text">
+                  With moderate openness and reasonably strong institutions, the system resembles a Bretton Woods–type compromise:
+                  decent growth with contained volatility.
+                </div>
+              </div>
+              <div class="state-tag warn" id="p4-state-tag">
+                BALANCED COMPACT
+              </div>
+            </div>
+            <div class="panel-caption">
+              <strong>Talking cue:</strong> place the slider in “pre-war chaos” (high openness, weak capital controls, weak fiscal),
+              then contrast it with a “Bretton Woods zone” (managed capital flows + counter-cyclical policy).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 5 -->
+    <section id="panel5">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            5. Viksit Bharat 2047: Mobilisation Without War
+            <span class="chip">Big push · Inclusive growth · No famine</span>
+          </div>
+          <div class="panel-kicker">
+            Use the wartime lessons to design a peaceful mobilisation for India —
+            strong investment, controlled inflation and better welfare outcomes.
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="controls">
+            <div class="control-group">
+              <div class="control-label-row">
+                <strong>Big-Push Public Investment</strong>
+                <span><span id="p5-invest-label">8</span>% of GDP (extra)</span>
+              </div>
+              <input id="p5-invest" type="range" min="0" max="15" value="8">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <strong>Financing Mix: Money Printing</strong>
+                <span><span id="p5-money-label">0.3</span> (0 = tax/borrowing, 1 = pure printing)</span>
+              </div>
+              <input id="p5-money" type="range" min="0" max="100" value="30">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <strong>Institution Quality & Governance</strong>
+                <span><span id="p5-inst-label">0.7</span> (0 = weak/unequal, 1 = strong/equitable)</span>
+              </div>
+              <input id="p5-inst" type="range" min="0" max="100" value="70">
+            </div>
+            <div class="panel-caption">
+              Unlike WWII, the goal now is to mobilise resources for health, education, green infra and productivity —
+              without triggering war-style inflation or famine-like exclusion.
+            </div>
+          </div>
+          <div class="outputs">
+            <div class="metrics-row">
+              <div class="metric-card">
+                <div class="metric-label">
+                  <span>Projected GDP Growth Boost</span>
+                  <span class="metric-pill good" id="p5-gdp-pill">High impact</span>
+                </div>
+                <div class="metric-value" id="p5-gdp-val">2.8 pp</div>
+                <div class="panel-caption">
+                  Additional percentage points of growth above baseline, driven by productive investment and good institutions.
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">
+                  <span>Inflation Pressure</span>
+                  <span class="metric-pill warn" id="p5-inf-pill">Mild</span>
+                </div>
+                <div class="metric-value" id="p5-inf-val">4.6%</div>
+                <div class="panel-caption">
+                  Higher if money printing dominates and institutions are too weak to discipline pricing power.
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">
+                  <span>Welfare & Inclusion Score</span>
+                  <span class="metric-pill good" id="p5-ineq-pill">Inclusive</span>
+                </div>
+                <div class="metric-value" id="p5-ineq-val">76</div>
+                <div class="panel-caption">
+                  Captures how “Bengal-famine-like” exclusion is avoided through better allocation and safety nets.
+                </div>
+              </div>
+            </div>
+            <div class="state-card" id="p5-state-card">
+              <div>
+                <div style="font-size:0.73rem; margin-bottom:2px;">Scenario Narrative</div>
+                <div style="font-size:0.78rem;" id="p5-state-text">
+                  With strong institutions and a balanced financing mix, India achieves a war-level mobilisation for infrastructure,
+                  health and education — without repeating wartime inflation or famine.
+                </div>
+              </div>
+              <div class="state-tag good" id="p5-state-tag">
+                PEACEFUL BIG PUSH
+              </div>
+            </div>
+            <button class="story-btn" id="story-seq">
+              ▶ Story mode: Walk through 5 macro scenarios
+            </button>
+            <div class="panel-caption">
+              <strong>Presentation tip:</strong> use story mode to step your evaluator from
+              (1) Great Depression → (2) War boom → (3) Bengal famine → (4) Bretton Woods → (5) Viksit Bharat design.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Stylised simulations for teaching & storytelling — not forecasts. Use live in class: move sliders, pause, and tie each state back to theory and Indian history.
+    </footer>
+  </div>
+
+  <script>
+    function smoothScrollTo(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      window.scrollTo({
+        top: el.getBoundingClientRect().top + window.scrollY - 80,
+        behavior: 'smooth'
+      });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-target');
+        smoothScrollTo(target);
+      });
+    });
+
+    // PANEL 1 LOGIC
+    function updatePanel1() {
+      const g = parseFloat(document.getElementById('p1-g').value);
+      const m = parseFloat(document.getElementById('p1-m').value);
+      const wRaw = parseFloat(document.getElementById('p1-w').value) / 100;
+      const fiscalLoose = document.getElementById('p1-fiscal').checked;
+
+      document.getElementById('p1-g-label').textContent = g.toFixed(0);
+      document.getElementById('p1-m-label').textContent = m.toFixed(0);
+      document.getElementById('p1-w-label').textContent = wRaw.toFixed(1);
+
+      const austerityFlag = fiscalLoose ? 0 : 1;
+      const GDP_growth = -5 + 0.25 * g + 4.0 * wRaw - 2 * austerityFlag;
+      const U = Math.max(2, 20 - 0.7 * (GDP_growth + 5));
+      const basePrice = 80;
+      const priceLevel = Math.round(basePrice * (1 + 0.4 * (m / 10) + 0.5 * wRaw));
+
+      const growthEl = document.getElementById('p1-growth-val');
+      const uEl = document.getElementById('p1-u-val');
+      const pEl = document.getElementById('p1-p-val');
+      growthEl.textContent = GDP_growth.toFixed(1) + '%';
+      uEl.textContent = U.toFixed(1) + '%';
+      pEl.textContent = priceLevel.toString();
+
+      const growthPill = document.getElementById('p1-growth-pill');
+      const uPill = document.getElementById('p1-u-pill');
+      const pPill = document.getElementById('p1-p-pill');
+
+      growthPill.classList.remove('good', 'warn', 'bad');
+      uPill.classList.remove('good', 'warn', 'bad');
+      pPill.classList.remove('good', 'warn', 'bad');
+
+      if (GDP_growth < 0) {
+        growthPill.textContent = 'Slump';
+        growthPill.classList.add('bad');
+      } else if (GDP_growth < 3) {
+        growthPill.textContent = 'Fragile';
+        growthPill.classList.add('warn');
+      } else {
+        growthPill.textContent = 'Strong expansion';
+        growthPill.classList.add('good');
+      }
+
+      if (U > 15) {
+        uPill.textContent = 'Mass joblessness';
+        uPill.classList.add('bad');
+      } else if (U > 7) {
+        uPill.textContent = 'Slack labour market';
+        uPill.classList.add('warn');
+      } else {
+        uPill.textContent = 'Near full employment';
+        uPill.classList.add('good');
+      }
+
+      if (priceLevel < 90) {
+        pPill.textContent = 'Deflation';
+        pPill.classList.add('bad');
+      } else if (priceLevel <= 140) {
+        pPill.textContent = 'Comfort zone';
+        pPill.classList.add('good');
+      } else if (priceLevel <= 260) {
+        pPill.textContent = 'War-time inflation';
+        pPill.classList.add('warn');
+      } else {
+        pPill.textContent = 'Spiral risk';
+        pPill.classList.add('bad');
+      }
+
+      const bars = document.querySelectorAll('#p1-bars .bar');
+      const baseGrowth = 80;
+      const baseU = 100;
+      const baseP = 80;
+      const maxGrowth = 20, minGrowth = -10;
+      const growthNorm = (GDP_growth - minGrowth) / (maxGrowth - minGrowth);
+      const uNorm = 1 - Math.min(U / 25, 1);
+      const pNorm = Math.min(priceLevel / 260, 1);
+
+      bars[0].style.height = (baseGrowth * 0.7) + '%';
+      bars[1].style.height = (baseU * 0.7) + '%';
+      bars[2].style.height = (baseP * 0.7) + '%';
+      bars[0].style.height = 20 + 60 * growthNorm + '%';
+      bars[1].style.height = 15 + 60 * uNorm + '%';
+      bars[2].style.height = 20 + 60 * pNorm + '%';
+
+      const stateCard = document.getElementById('p1-state-card');
+      const stateText = document.getElementById('p1-state-text');
+      const stateTag = document.getElementById('p1-state-tag');
+
+      stateTag.classList.remove('good', 'warn', 'bad');
+      if (GDP_growth < 0 && priceLevel < 95) {
+        stateTag.textContent = 'DOOM LOOP';
+        stateTag.classList.add('bad');
+        stateText.textContent = 'The economy is in a depression: spending is weak, unemployment is high and prices are sliding into deflation.';
+      } else if (GDP_growth > 3 && U < 6 && priceLevel <= 260) {
+        stateTag.textContent = 'WAR-DRIVEN BOOM';
+        stateTag.classList.add('warn');
+        stateText.textContent = 'Demand has exploded: war + deficits have restored full employment, but price pressures are clearly war-time in nature.';
+      } else if (priceLevel > 260) {
+        stateTag.textContent = 'OVERHEAT & SPIRAL';
+        stateTag.classList.add('bad');
+        stateText.textContent = 'The mix of heavy money growth and war demand is driving prices into a dangerous spiral beyond historical WWII levels.';
+      } else {
+        stateTag.textContent = 'TENTATIVE RECOVERY';
+        stateTag.classList.add('good');
+        stateText.textContent = 'Stimulus is pulling the economy out of depression, improving growth and jobs, with inflation still manageable.';
+      }
+    }
+
+    // PANEL 2 LOGIC
+    const p2Years = [1939, 1940, 1941, 1942, 1943, 1944, 1945];
+    const p2DefBase = [100, 130, 180, 260, 360, 480, 900];
+    const p2MsBase = [100, 115, 140, 180, 260, 380, 600];
+    const p2WpiBase = [100, 110, 130, 160, 190, 215, 244];
+
+    function ensureBars(containerId, count) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      if (container.children.length !== count) {
+        container.innerHTML = '';
+        for (let i = 0; i < count; i++) {
+          const b = document.createElement('div');
+          b.className = 'bar';
+          container.appendChild(b);
+        }
+      }
+    }
+
+    function updatePanel2() {
+      const warFactor = parseFloat(document.getElementById('p2-war').value) / 100;
+      const mono = parseFloat(document.getElementById('p2-mono').value) / 100;
+      const block = parseFloat(document.getElementById('p2-block').value) / 100;
+
+      document.getElementById('p2-war-label').textContent = warFactor.toFixed(1);
+      document.getElementById('p2-mono-label').textContent = mono.toFixed(1);
+      document.getElementById('p2-block-label').textContent = block.toFixed(1);
+
+      const defSeries = p2DefBase.map(v => v * warFactor);
+      const msSeries = p2MsBase.map(v => v * (0.5 + 0.8 * mono));
+      const wpiSeries = p2WpiBase.map((v, i) => {
+        const supplyShock = 1 + 0.4 * block * (i / (p2WpiBase.length - 1));
+        const moneyEffect = 1 + 0.3 * mono;
+        return v * supplyShock * moneyEffect;
+      });
+
+      const defIdx = Math.round(defSeries[defSeries.length - 1]);
+      const msIdx = Math.round(msSeries[msSeries.length - 1]);
+      const wpiIdx = Math.round(wpiSeries[wpiSeries.length - 1]);
+
+      document.getElementById('p2-def-val').textContent = defIdx.toString();
+      document.getElementById('p2-ms-val').textContent = msIdx.toString();
+      document.getElementById('p2-wpi-val').textContent = wpiIdx.toString();
+
+      const defPill = document.getElementById('p2-def-pill');
+      const msPill = document.getElementById('p2-ms-pill');
+      const wpiPill = document.getElementById('p2-wpi-pill');
+      defPill.textContent = (defIdx / 100).toFixed(1) + '× jump';
+      msPill.textContent = (msIdx / 100).toFixed(1) + '× jump';
+
+      wpiPill.classList.remove('good', 'warn', 'bad');
+      if (wpiIdx <= 140) {
+        wpiPill.textContent = 'Mild inflation';
+        wpiPill.classList.add('good');
+      } else if (wpiIdx <= 260) {
+        wpiPill.textContent = 'War-time spike';
+        wpiPill.classList.add('warn');
+      } else {
+        wpiPill.textContent = 'Price overload';
+        wpiPill.classList.add('bad');
+      }
+
+      ensureBars('p2-def-bars', p2Years.length);
+      ensureBars('p2-ms-bars', p2Years.length);
+      ensureBars('p2-wpi-bars', p2Years.length);
+
+      const defBars = document.querySelectorAll('#p2-def-bars .bar');
+      const msBars = document.querySelectorAll('#p2-ms-bars .bar');
+      const wpiBars = document.querySelectorAll('#p2-wpi-bars .bar');
+
+      const maxDef = Math.max(...defSeries) * 1.05;
+      const maxMs = Math.max(...msSeries) * 1.05;
+      const maxWpi = Math.max(...wpiSeries) * 1.05;
+
+      defSeries.forEach((v, i) => {
+        defBars[i].style.height = (10 + 80 * (v / maxDef)) + '%';
+      });
+      msSeries.forEach((v, i) => {
+        msBars[i].style.height = (10 + 80 * (v / maxMs)) + '%';
+        msBars[i].classList.add('secondary');
+      });
+      wpiSeries.forEach((v, i) => {
+        wpiBars[i].style.height = (10 + 80 * (v / maxWpi)) + '%';
+        wpiBars[i].classList.add('danger');
+      });
+
+      const stateText = document.getElementById('p2-state-text');
+      const stateTag = document.getElementById('p2-state-tag');
+      stateTag.classList.remove('good', 'warn', 'bad');
+
+      if (wpiIdx <= 140 && warFactor < 0.9) {
+        stateTag.textContent = 'PRE-WAR NORMAL';
+        stateTag.classList.add('good');
+        stateText.textContent = 'A low war intensity and modest monetisation keep prices close to pre-war normal, with only mild fiscal pressure.';
+      } else if (wpiIdx <= 260) {
+        stateTag.textContent = 'INFLATIONARY BOOM';
+        stateTag.classList.add('warn');
+        stateText.textContent = 'Heavy war procurement and monetised deficits are driving a classic inflationary boom: full order books but rapidly rising prices.';
+      } else {
+        stateTag.textContent = 'INFLATION TSUNAMI';
+        stateTag.classList.add('bad');
+        stateText.textContent = 'With intense war, aggressive money printing and severe supply bottlenecks, the price level explodes beyond even historical 1939–45 experience.';
+      }
+    }
+
+    // PANEL 3 LOGIC
+    function updatePanel3() {
+      const def = parseFloat(document.getElementById('p3-def').value);
+      const agri = parseFloat(document.getElementById('p3-agri').value);
+      let cons = 100 - def - agri;
+      if (cons < 0) cons = 0;
+
+      const ration = parseFloat(document.getElementById('p3-ration').value) / 100;
+      const wage = parseFloat(document.getElementById('p3-wage').value) / 100;
+
+      document.getElementById('p3-def-label').textContent = def.toFixed(0);
+      document.getElementById('p3-agri-label').textContent = agri.toFixed(0);
+      document.getElementById('p3-ration-label').textContent = ration.toFixed(1);
+      document.getElementById('p3-wage-label').textContent = wage.toFixed(1);
+
+      document.getElementById('p3-def-val').textContent = def.toFixed(0);
+      document.getElementById('p3-agri-val').textContent = agri.toFixed(0);
+      document.getElementById('p3-cons-val').textContent = cons.toFixed(0);
+
+      const defSeg = document.getElementById('p3-def-seg');
+      const agriSeg = document.getElementById('p3-agri-seg');
+      const consSeg = document.getElementById('p3-cons-seg');
+      defSeg.style.width = def + '%';
+      agriSeg.style.width = agri + '%';
+      consSeg.style.width = cons + '%';
+
+      let foodIdx = 50 + 0.7 * agri + 25 * ration - 0.4 * def;
+      foodIdx = Math.max(0, Math.min(100, foodIdx));
+
+      let famineRisk = (100 - foodIdx) * 0.7 + (1 - wage) * 40;
+      famineRisk = Math.max(0, Math.min(100, famineRisk));
+
+      document.getElementById('p3-food-val').textContent = foodIdx.toFixed(0);
+      document.getElementById('p3-famine-val').textContent = famineRisk.toFixed(0);
+
+      const foodPill = document.getElementById('p3-food-pill');
+      const famPill = document.getElementById('p3-famine-pill');
+      foodPill.classList.remove('good', 'warn', 'bad');
+      famPill.classList.remove('good', 'warn', 'bad');
+
+      if (foodIdx >= 70) {
+        foodPill.textContent = 'Adequate';
+        foodPill.classList.add('good');
+      } else if (foodIdx >= 40) {
+        foodPill.textContent = 'Tight';
+        foodPill.classList.add('warn');
+      } else {
+        foodPill.textContent = 'Severe shortage';
+        foodPill.classList.add('bad');
+      }
+
+      if (famineRisk <= 30) {
+        famPill.textContent = 'Safe';
+        famPill.classList.add('good');
+      } else if (famineRisk <= 65) {
+        famPill.textContent = 'Stressed';
+        famPill.classList.add('warn');
+      } else {
+        famPill.textContent = 'Famine zone';
+        famPill.classList.add('bad');
+      }
+
+      const stateText = document.getElementById('p3-state-text');
+      const stateTag = document.getElementById('p3-state-tag');
+      stateTag.classList.remove('good', 'warn', 'bad');
+
+      if (famineRisk <= 30) {
+        stateTag.textContent = 'MANAGED TRADE-OFF';
+        stateTag.classList.add('good');
+        stateText.textContent = 'War production is strong, yet agriculture, wages and rationing are enough to keep famine risk low.';
+      } else if (famineRisk <= 65) {
+        stateTag.textContent = 'SOCIAL STRAIN';
+        stateTag.classList.add('warn');
+        stateText.textContent = 'Rising defense share and weak wage protection are squeezing civilians; shortages emerge and distress becomes visible.';
+      } else {
+        stateTag.textContent = '“BENGAL 1943” RISK';
+        stateTag.classList.add('bad');
+        stateText.textContent = 'High defense allocation, squeezed food and poor wage/relief support create famine-like conditions despite aggregate growth.';
+      }
+    }
+
+    // PANEL 4 LOGIC
+    function updatePanel4() {
+      const cap = parseFloat(document.getElementById('p4-cap').value) / 100;
+      const open = parseFloat(document.getElementById('p4-open').value) / 100;
+      const fiscal = parseFloat(document.getElementById('p4-fiscal').value) / 100;
+
+      document.getElementById('p4-cap-label').textContent = cap.toFixed(1);
+      document.getElementById('p4-open-label').textContent = open.toFixed(1);
+      document.getElementById('p4-fiscal-label').textContent = fiscal.toFixed(1);
+
+      let vol = 6 - 2 * cap - 2.5 * fiscal + 1.5 * open;
+      vol = Math.max(1.5, Math.min(6, vol));
+
+      let crises = 4 + 3 * open - 3 * cap - 1.5 * fiscal;
+      crises = Math.max(0, Math.min(5, crises));
+
+      let comfort = 20 + 40 * cap + 30 * fiscal - 25 * open;
+      comfort = Math.max(0, Math.min(100, comfort));
+
+      document.getElementById('p4-vol-val').textContent = vol.toFixed(1) + '%';
+      document.getElementById('p4-crisis-val').textContent = crises.toFixed(1).replace('.0','') + ' / 30yrs';
+      document.getElementById('p4-comfort-val').textContent = comfort.toFixed(0);
+
+      const volPill = document.getElementById('p4-vol-pill');
+      const crisisPill = document.getElementById('p4-crisis-pill');
+      const comfortPill = document.getElementById('p4-comfort-pill');
+
+      volPill.classList.remove('good', 'warn', 'bad');
+      crisisPill.classList.remove('good', 'warn', 'bad');
+      comfortPill.classList.remove('good', 'warn', 'bad');
+
+      if (vol <= 2.5) {
+        volPill.textContent = 'Low volatility';
+        volPill.classList.add('good');
+      } else if (vol <= 4) {
+        volPill.textContent = 'Moderate';
+        volPill.classList.add('warn');
+      } else {
+        volPill.textContent = 'High';
+        volPill.classList.add('bad');
+      }
+
+      if (crises <= 1) {
+        crisisPill.textContent = 'Rare crises';
+        crisisPill.classList.add('good');
+      } else if (crises <= 3) {
+        crisisPill.textContent = 'Occasional';
+        crisisPill.classList.add('warn');
+      } else {
+        crisisPill.textContent = 'Frequent';
+        crisisPill.classList.add('bad');
+      }
+
+      if (comfort >= 70) {
+        comfortPill.textContent = 'Resilient';
+        comfortPill.classList.add('good');
+      } else if (comfort >= 40) {
+        comfortPill.textContent = 'Fragile';
+        comfortPill.classList.add('warn');
+      } else {
+        comfortPill.textContent = 'Precarious';
+        comfortPill.classList.add('bad');
+      }
+
+      const stateText = document.getElementById('p4-state-text');
+      const stateTag = document.getElementById('p4-state-tag');
+      stateTag.classList.remove('good', 'warn', 'bad');
+
+      if (open > 0.8 && cap < 0.3 && fiscal < 0.3) {
+        stateTag.textContent = 'PRE-WAR CHAOS';
+        stateTag.classList.add('bad');
+        stateText.textContent = 'Highly open capital flows without stabilising institutions generate volatile growth and frequent crises — a 1930s-style configuration.';
+      } else if (comfort >= 70) {
+        stateTag.textContent = 'BRETTON WOODS ZONE';
+        stateTag.classList.add('good');
+        stateText.textContent = 'Managed capital flows and counter-cyclical fiscal rules create a Bretton Woods–type balance of growth with stability.';
+      } else {
+        stateTag.textContent = 'FRAGILE REGIME';
+        stateTag.classList.add('warn');
+        stateText.textContent = 'Institutions absorb some shocks, but volatility and crisis risk remain meaningful — reforms can still improve resilience.';
+      }
+    }
+
+    // PANEL 5 LOGIC
+    function updatePanel5() {
+      const invest = parseFloat(document.getElementById('p5-invest').value);
+      const money = parseFloat(document.getElementById('p5-money').value) / 100;
+      const inst = parseFloat(document.getElementById('p5-inst').value) / 100;
+
+      document.getElementById('p5-invest-label').textContent = invest.toFixed(0);
+      document.getElementById('p5-money-label').textContent = money.toFixed(1);
+      document.getElementById('p5-inst-label').textContent = inst.toFixed(1);
+
+      let gdpBoost = 0.3 * invest * (0.6 + 0.6 * inst);
+      let inflation = 3 + 4 * money - 1.5 * inst;
+      let welfare = 40 + 4 * invest + 30 * inst - 25 * money;
+
+      gdpBoost = Math.max(0, Math.min(6, gdpBoost));
+      inflation = Math.max(2, Math.min(10, inflation));
+      welfare = Math.max(0, Math.min(100, welfare));
+
+      document.getElementById('p5-gdp-val').textContent = gdpBoost.toFixed(1) + ' pp';
+      document.getElementById('p5-inf-val').textContent = inflation.toFixed(1) + '%';
+      document.getElementById('p5-ineq-val').textContent = welfare.toFixed(0);
+
+      const gPill = document.getElementById('p5-gdp-pill');
+      const iPill = document.getElementById('p5-inf-pill');
+      const wPill = document.getElementById('p5-ineq-pill');
+
+      gPill.classList.remove('good', 'warn', 'bad');
+      iPill.classList.remove('good', 'warn', 'bad');
+      wPill.classList.remove('good', 'warn', 'bad');
+
+      if (gdpBoost <= 1) {
+        gPill.textContent = 'Low impact';
+        gPill.classList.add('warn');
+      } else if (gdpBoost <= 3) {
+        gPill.textContent = 'Solid';
+        gPill.classList.add('good');
+      } else {
+        gPill.textContent = 'High impact';
+        gPill.classList.add('good');
+      }
+
+      if (inflation <= 4.5) {
+        iPill.textContent = 'Mild';
+        iPill.classList.add('good');
+      } else if (inflation <= 7) {
+        iPill.textContent = 'Elevated';
+        iPill.classList.add('warn');
+      } else {
+        iPill.textContent = 'Overheating';
+        iPill.classList.add('bad');
+      }
+
+      if (welfare >= 70) {
+        wPill.textContent = 'Inclusive';
+        wPill.classList.add('good');
+      } else if (welfare >= 40) {
+        wPill.textContent = 'Uneven';
+        wPill.classList.add('warn');
+      } else {
+        wPill.textContent = 'Exclusionary';
+        wPill.classList.add('bad');
+      }
+
+      const stateText = document.getElementById('p5-state-text');
+      const stateTag = document.getElementById('p5-state-tag');
+      stateTag.classList.remove('good', 'warn', 'bad');
+
+      if (money > 0.7 && inst < 0.4) {
+        stateTag.textContent = 'WARTIME REPLAY';
+        stateTag.classList.add('bad');
+        stateText.textContent = 'A war-style big push financed mostly by money printing and weak institutions risks high inflation and exclusion — repeating past mistakes.';
+      } else if (inst >= 0.7 && money <= 0.5) {
+        stateTag.textContent = 'PEACEFUL BIG PUSH';
+        stateTag.classList.add('good');
+        stateText.textContent = 'Strong institutions and a balanced financing mix turn extra investment into growth, jobs and inclusion — without war or famine.';
+      } else {
+        stateTag.textContent = 'MIXED OUTCOME';
+        stateTag.classList.add('warn');
+        stateText.textContent = 'The mobilisation lifts growth but inflation and inequality remain concerns — design choices will decide if it becomes a success story or cautionary tale.';
+      }
+    }
+
+    // STORY MODE
+    function runStorySequence() {
+      const steps = [
+        {
+          name: 'Great Depression',
+          fn: () => {
+            document.getElementById('p1-g').value = 5;
+            document.getElementById('p1-m').value = -3;
+            document.getElementById('p1-w').value = 0;
+            document.getElementById('p1-fiscal').checked = false;
+            updatePanel1();
+            smoothScrollTo('panel1');
+          }
+        },
+        {
+          name: 'War Boom',
+          fn: () => {
+            document.getElementById('p1-g').value = 20;
+            document.getElementById('p1-m').value = 15;
+            document.getElementById('p1-w').value = 90;
+            document.getElementById('p1-fiscal').checked = true;
+            updatePanel1();
+          }
+        },
+        {
+          name: 'India Inflation Wave',
+          fn: () => {
+            document.getElementById('p2-war').value = 110;
+            document.getElementById('p2-mono').value = 80;
+            document.getElementById('p2-block').value = 70;
+            updatePanel2();
+            smoothScrollTo('panel2');
+          }
+        },
+        {
+          name: 'Bengal Famine Configuration',
+          fn: () => {
+            document.getElementById('p3-def').value = 45;
+            document.getElementById('p3-agri').value = 20;
+            document.getElementById('p3-ration').value = 20;
+            document.getElementById('p3-wage').value = 10;
+            updatePanel3();
+            smoothScrollTo('panel3');
+          }
+        },
+        {
+          name: 'Bretton Woods Compact',
+          fn: () => {
+            document.getElementById('p4-cap').value = 80;
+            document.getElementById('p4-open').value = 40;
+            document.getElementById('p4-fiscal').value = 80;
+            updatePanel4();
+            smoothScrollTo('panel4');
+          }
+        },
+        {
+          name: 'Viksit Bharat 2047 Design',
+          fn: () => {
+            document.getElementById('p5-invest').value = 10;
+            document.getElementById('p5-money').value = 35;
+            document.getElementById('p5-inst').value = 80;
+            updatePanel5();
+            smoothScrollTo('panel5');
+          }
+        }
+      ];
+
+      let i = 0;
+      function step() {
+        if (i >= steps.length) return;
+        steps[i].fn();
+        i++;
+        if (i < steps.length) {
+          setTimeout(step, 1400);
+        }
+      }
+      step();
+    }
+
+    document.getElementById('story-seq').addEventListener('click', runStorySequence);
+
+    document.getElementById('p1-g').addEventListener('input', updatePanel1);
+    document.getElementById('p1-m').addEventListener('input', updatePanel1);
+    document.getElementById('p1-w').addEventListener('input', updatePanel1);
+    document.getElementById('p1-fiscal').addEventListener('change', updatePanel1);
+
+    document.getElementById('p2-war').addEventListener('input', updatePanel2);
+    document.getElementById('p2-mono').addEventListener('input', updatePanel2);
+    document.getElementById('p2-block').addEventListener('input', updatePanel2);
+
+    document.getElementById('p3-def').addEventListener('input', updatePanel3);
+    document.getElementById('p3-agri').addEventListener('input', updatePanel3);
+    document.getElementById('p3-ration').addEventListener('input', updatePanel3);
+    document.getElementById('p3-wage').addEventListener('input', updatePanel3);
+
+    document.getElementById('p4-cap').addEventListener('input', updatePanel4);
+    document.getElementById('p4-open').addEventListener('input', updatePanel4);
+    document.getElementById('p4-fiscal').addEventListener('input', updatePanel4);
+
+    document.getElementById('p5-invest').addEventListener('input', updatePanel5);
+    document.getElementById('p5-money').addEventListener('input', updatePanel5);
+    document.getElementById('p5-inst').addEventListener('input', updatePanel5);
+
+    updatePanel1();
+    updatePanel2();
+    updatePanel3();
+    updatePanel4();
+    updatePanel5();
+  </script>
+</body>
+</html>
